@@ -307,16 +307,22 @@ class OPDecodingOperation: Operation, @unchecked Sendable {
 				// If the output type is center ut the relation isn't a multipolygon do not set any geometry
 				geometry = .none
 			}
-		} else if isMultiPolygon {
-			// If the relation is a multipolygon generate theappropriate geometry (an array of nested polygon coordinates)
-			geometry = try generateMultiPolygonGeometry(fromMembers: members)
-		} else if isDisplayable {
-			// If the relation is displayable but not a multipolygon, it's geometry is a multipolyline
-			geometry = try generateMultiPolylineGeometry(fromMembers: members)
-		} else {
-			// Otherwise, the relation should not have any geometry.
-			geometry = .none
-		}
+        } else if isMultiPolygon {
+            if members.isEmpty {
+                // No valid members → don't attempt geometry
+                geometry = .none
+            } else {
+                geometry = try generateMultiPolygonGeometry(fromMembers: members)
+            }
+        } else if isDisplayable {
+            if members.isEmpty {
+                geometry = .none
+            } else {
+                geometry = try generateMultiPolylineGeometry(fromMembers: members)
+            }
+        } else {
+            geometry = .none
+        }
         
         // Decode the optional meta information of the relation
         let meta = try? decodeMeta(within: container)
